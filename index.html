@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MG 상생 희망드림 대출 상품 기획 대시보드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 360px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutral & MG Trust Blue (Slate-50, Navy Blue #004F9E, Amber #D97706, Emerald #059669) -->
+    <!-- Application Structure Plan: 
+        1. Header & Executive Summary Banner: Key document information, Quick KPIs (Max Loan, Min Rate, Term, Target).
+        2. Interactive Navigation Tabs: Seamless section scrolling and tab switching to facilitate exploration.
+        3. Background & Strategic Rationale: Visualizing pain points vs strategic goals.
+        4. Target Eligibility Self-Assessment Tool: Interactive checklist for potential borrowers.
+        5. Interactive Financial Calculator & Rate Breakdown: Live simulator adjusting loan terms, amounts, and interest rate discounts with real-time Chart.js rendering.
+        6. MG 더뱅킹 Mobile Synergy Hub: Highlighting digital onboarding & non-financial features.
+        7. Risk Management & Expected Impact: Multi-faceted dashboard showing guarantee safety nets and strategic gains (MAU, Core deposits).
+        8. Product Roadmap: Clickable interactive launch timeline.
+    -->
+    <!-- Visualization & Content Choices:
+        - Financial Simulator: Range sliders + Checkboxes -> Live JS Calculation -> Chart.js Bar Chart comparing rate reductions. (No SVG, Canvas renderer).
+        - Impact Metrics: Chart.js Doughnut & Polar Area for ESG/MAU/Deposit projection visualization.
+        - Eligibility Check: Interactive HTML forms for dynamic eligibility response.
+        - Roadmap: Pure CSS HTML timeline with dynamic hover highlight.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-900 text-white font-bold text-lg shadow-md">
+                        MG
+                    </span>
+                    <div>
+                        <h1 class="text-lg font-bold text-slate-900 leading-tight">MG 상생 희망드림 대출</h1>
+                        <p class="text-xs text-slate-500">상품기획안 (문서번호: 상품개발-2026-0820)</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-1">
+                    <button onclick="scrollToSection('sec-overview')" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-blue-800 hover:bg-slate-100 rounded-lg transition">기획 배경</button>
+                    <button onclick="scrollToSection('sec-eligibility')" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-blue-800 hover:bg-slate-100 rounded-lg transition">지원 자격</button>
+                    <button onclick="scrollToSection('sec-calculator')" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-blue-800 hover:bg-slate-100 rounded-lg transition">스펙 & 시뮬레이터</button>
+                    <button onclick="scrollToSection('sec-mobile')" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-blue-800 hover:bg-slate-100 rounded-lg transition">MG더뱅킹 특화</button>
+                    <button onclick="scrollToSection('sec-risk-impact')" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-blue-800 hover:bg-slate-100 rounded-lg transition">리스크/기대효과</button>
+                    <button onclick="scrollToSection('sec-roadmap')" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-blue-800 hover:bg-slate-100 rounded-lg transition">추진 일정</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Hero Section & Executive KPI Summary -->
+        <section class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+            <div class="relative z-10 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    2026 하반기 신규 금융상품 기획안
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                    지역 소상공인과 함께하는 <br class="sm:hidden">
+                    <span class="text-blue-300">「MG 상생 희망드림 대출」</span>
+                </h2>
+                <p class="max-w-3xl text-slate-300 text-sm sm:text-base leading-relaxed">
+                    본 기획서는 고금리·고물가로 고통받는 지역 소상공인의 금융 부담을 다각도로 완화하고, 지자체 이차보전 및 모바일(MG더뱅킹) 연계를 통해 서민금융기관으로서의 정체성 강화와 디지털 고객 확대를 동시에 달성하기 위한 전략적 상품 출하지침입니다.
+                </p>
+
+                <!-- Dynamic KPI Summary Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-slate-700/60">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                        <span class="text-xs text-slate-300 block">최대 대출한도</span>
+                        <span class="text-2xl font-bold text-amber-300">5,000 만원</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                        <span class="text-xs text-slate-300 block">최저 대출금리</span>
+                        <span class="text-2xl font-bold text-emerald-300">연 2.8% ~</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                        <span class="text-xs text-slate-300 block">최장 대출기간</span>
+                        <span class="text-2xl font-bold text-blue-300">최장 5년</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                        <span class="text-xs text-slate-300 block">보증서 비율</span>
+                        <span class="text-2xl font-bold text-indigo-300">95% ~ 100%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </section>
+
+        <!-- SECTION 1: 기획 배경 및 필요성 -->
+        <section id="sec-overview" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-blue-900 pl-4">
+                <h3 class="text-2xl font-bold text-slate-900">1. 상품 기획 배경 및 필요성</h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    지역 자영업자의 경영난 심화에 대응하고 새마을금고 본연의 포용금융 가치 실천 및 디지털 경쟁력을 강화합니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Core Rationale 1 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-amber-100 text-amber-800 rounded-xl flex items-center justify-center font-bold text-xl mb-4">
+                        📉
+                    </div>
+                    <h4 class="font-bold text-lg text-slate-900 mb-2">지역 경기 둔화 & 경영난</h4>
+                    <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+                        <li>고금리·고물가 지속으로 원리금 상환 부담 급증</li>
+                        <li>전통시장/골목상권 유동인구 감소 및 영업자금 부족</li>
+                        <li>소비 심리 위축에 따른 자영업 폐업 위험 증대</li>
+                    </ul>
+                </div>
+
+                <!-- Core Rationale 2 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-800 rounded-xl flex items-center justify-center font-bold text-xl mb-4">
+                        🤝
+                    </div>
+                    <h4 class="font-bold text-lg text-slate-900 mb-2">상생 금융 정체성 강화</h4>
+                    <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+                        <li>지역 밀착형 서민금융기관으로서의 사회적 책임 실천</li>
+                        <li>지자체 및 지역신용보증재단 협업 체계 가동</li>
+                        <li>지역 자금 선순환 구조 구축으로 상권 회복 기여</li>
+                    </ul>
+                </div>
+
+                <!-- Core Rationale 3 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-xl flex items-center justify-center font-bold text-xl mb-4">
+                        📱
+                    </div>
+                    <h4 class="font-bold text-lg text-slate-900 mb-2">MG더뱅킹 비대면 경쟁력</h4>
+                    <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+                        <li>바쁜 소상공인의 영업점 방문 제약 해소</li>
+                        <li>모바일 비대면 원스톱 대출 심사 프로세스 구축</li>
+                        <li>젊은 소상공인 계층의 Digital Onboarding 유도</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: 타깃 고객층 및 지원 자격 진단기 -->
+        <section id="sec-eligibility" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-blue-900 pl-4">
+                <h3 class="text-2xl font-bold text-slate-900">2. 타깃 고객층 및 지원 자격</h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    지역경제 기반의 핵심 소상공인을 집중 지원하며, 자격 충족 여부를 간편하게 조회할 수 있습니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Target Overview Cards (5 cols) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-md text-xs font-bold">핵심 타깃 1</span>
+                            <h4 class="font-bold text-slate-900">전통시장 상인</h4>
+                        </div>
+                        <p class="text-sm text-slate-600">지자체 인정 전통시장 및 상점가 내 영업 중인 자영업자</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-md text-xs font-bold">핵심 타깃 2</span>
+                            <h4 class="font-bold text-slate-900">지역화폐 가맹 소상공인</h4>
+                        </div>
+                        <p class="text-sm text-slate-600">해당 지자체 지역화폐(지역사랑상품권) 가맹 등록 점포</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-md text-xs font-bold">핵심 타깃 3</span>
+                            <h4 class="font-bold text-slate-900">골목상권 영세 자영업자</h4>
+                        </div>
+                        <p class="text-sm text-slate-600">사업자등록 후 6개월 이상 정상 영업 중인 개인사업자</p>
+                    </div>
+                </div>
+
+                <!-- Eligibility Interactive Checker (7 cols) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between border-b pb-4">
+                        <h4 class="font-bold text-lg text-slate-900">💡 대출 지원 자격 자가 진단기</h4>
+                        <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded">실시간 자격 체크</span>
+                    </div>
+
+                    <form id="qualificationForm" class="space-y-4">
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-slate-700 block">1. 사업자 등록 및 영업 기간</label>
+                            <select id="q1" class="w-full text-sm border-slate-300 rounded-lg p-2.5 border focus:ring-2 focus:ring-blue-500 focus:outline-none" onchange="checkQualification()">
+                                <option value="none">선택하세요</option>
+                                <option value="pass">개업일로부터 6개월 이상 경과 (매출증빙 가능)</option>
+                                <option value="fail">개업일로부터 6개월 미만</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-slate-700 block">2. 신용 상태 및 연체 여부</label>
+                            <select id="q2" class="w-full text-sm border-slate-300 rounded-lg p-2.5 border focus:ring-2 focus:ring-blue-500 focus:outline-none" onchange="checkQualification()">
+                                <option value="none">선택하세요</option>
+                                <option value="pass">현재 금융기관 연체 및 세금 체납 없음</option>
+                                <option value="fail">현재 연체 중이거나 세금 체납 있음</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-slate-700 block">3. 우대 대상 해당 여부 (다중 선택 가능)</label>
+                            <div class="grid grid-cols-2 gap-2 text-sm text-slate-700 pt-1">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="pref1" class="rounded text-blue-900 focus:ring-blue-500" onchange="checkQualification()">
+                                    전통시장 인정 상인
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="pref2" class="rounded text-blue-900 focus:ring-blue-500" onchange="checkQualification()">
+                                    지역화폐 가맹점
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="pref3" class="rounded text-blue-900 focus:ring-blue-500" onchange="checkQualification()">
+                                    착한가격업소
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="pref4" class="rounded text-blue-900 focus:ring-blue-500" onchange="checkQualification()">
+                                    고용창출 우수업체
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Assessment Result Output -->
+                    <div id="qualResult" class="p-4 rounded-xl bg-slate-50 border border-slate-200 transition-all">
+                        <div class="text-sm text-slate-600 font-medium text-center">
+                            위 항목을 선택하시면 대출 자격 여부 및 우대 혜택 예상 결과가 표시됩니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: 상품 주요 스펙 & 금리/월상환금 시뮬레이터 -->
+        <section id="sec-calculator" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-blue-900 pl-4">
+                <h3 class="text-2xl font-bold text-slate-900">3. 상품 스펙 & 대출 금리 시뮬레이터</h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    우대금리 항목을 직접 적용하여 최종 적용 금리와 예상 월 상환 원리금을 실시간으로 확인해보세요.
+                </p>
+            </div>
+
+            <!-- Specs Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                    <span class="text-xs text-slate-500 block">대출 한도</span>
+                    <span class="text-lg font-bold text-slate-900">최대 5,000만 원</span>
+                    <span class="text-xs text-slate-500 block mt-1">신용도/매출액 차등</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                    <span class="text-xs text-slate-500 block">대출 기간</span>
+                    <span class="text-lg font-bold text-slate-900">최장 5년</span>
+                    <span class="text-xs text-slate-500 block mt-1">1~2년 거치 후 균등상환</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                    <span class="text-xs text-slate-500 block">지자체 이차보전</span>
+                    <span class="text-lg font-bold text-blue-900">2.0%p ~ 3.0%p 지원</span>
+                    <span class="text-xs text-slate-500 block mt-1">지자체 협약 연계</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                    <span class="text-xs text-slate-500 block">담보 / 보증</span>
+                    <span class="text-lg font-bold text-emerald-800">지역신보 보증서</span>
+                    <span class="text-xs text-slate-500 block mt-1">보증비율 95%~100%</span>
+                </div>
+            </div>
+
+            <!-- Simulator Container -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Controls Column (7 cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <h4 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <span>🧮</span> 대출 조건 & 금리 우대 설정
+                    </h4>
+
+                    <!-- Amount Slider -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <label class="font-semibold text-slate-700">대출 금액</label>
+                            <span id="amountVal" class="font-bold text-blue-900">3,000 만원</span>
+                        </div>
+                        <input type="range" id="loanAmount" min="500" max="5000" step="100" value="3000" class="w-full accent-blue-900" oninput="updateCalculator()">
+                    </div>
+
+                    <!-- Term Select -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold text-slate-700">대출 기간</label>
+                            <select id="loanTerm" class="w-full text-sm border-slate-300 rounded-lg p-2 border" onchange="updateCalculator()">
+                                <option value="3">3년 (1년 거치 2년 상환)</option>
+                                <option value="5" selected>5년 (2년 거치 3년 상환)</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold text-slate-700">지자체 이차보전 금리</label>
+                            <select id="govSubsidy" class="w-full text-sm border-slate-300 rounded-lg p-2 border" onchange="updateCalculator()">
+                                <option value="2.0">연 2.0%p 지원</option>
+                                <option value="2.5" selected>연 2.5%p 지원</option>
+                                <option value="3.0">연 3.0%p 지원</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Rate Discount Options (Max -1.2%p) -->
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="text-sm font-semibold text-slate-700">추가 금리 우대 항목 (최대 -1.2%p)</label>
+                            <span id="totalDiscountBadge" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">
+                                우대 -0.3%p
+                            </span>
+                        </div>
+
+                        <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                            <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="discount-check text-blue-900 rounded" value="0.3" checked onchange="updateCalculator()">
+                                    MG더뱅킹(모바일) 신청 및 약정
+                                </span>
+                                <span class="font-bold text-blue-900">-0.3%p</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="discount-check text-blue-900 rounded" value="0.2" checked onchange="updateCalculator()">
+                                    지역화폐 가맹점 등록 & 결제계좌 지정
+                                </span>
+                                <span class="font-bold text-blue-900">-0.2%p</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="discount-check text-blue-900 rounded" value="0.2" onchange="updateCalculator()">
+                                    전통시장 상인회 추천 또는 착한가격업소
+                                </span>
+                                <span class="font-bold text-blue-900">-0.2%p</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="discount-check text-blue-900 rounded" value="0.3" onchange="updateCalculator()">
+                                    새마을금고 가맹점/카드매출 대금 입금 계좌
+                                </span>
+                                <span class="font-bold text-blue-900">-0.3%p</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="discount-check text-blue-900 rounded" value="0.2" onchange="updateCalculator()">
+                                    자동이체(공공요금/4대보험 등 2건 이상)
+                                </span>
+                                <span class="font-bold text-blue-900">-0.2%p</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Results & Chart Column (5 cols) -->
+                <div class="lg:col-span-5 bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-6">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">시뮬레이션 결과</h4>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <span class="text-xs text-slate-500">최종 산출 적용 금리</span>
+                                <div class="flex items-baseline gap-2">
+                                    <span id="finalRate" class="text-3xl font-extrabold text-blue-900">연 2.80%</span>
+                                    <span class="text-xs text-slate-400 line-through">기본 연 5.80%</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 border-t border-slate-200">
+                                <span class="text-xs text-slate-500">거치 기간 중 월 이자 (매월)</span>
+                                <div id="monthlyInterest" class="text-xl font-bold text-slate-800">70,000 원</div>
+                            </div>
+
+                            <div>
+                                <span class="text-xs text-slate-500">원리금 상환기 월 납입금 (예상 평균)</span>
+                                <div id="monthlyPayment" class="text-xl font-bold text-emerald-700">869,400 원</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Container for Rate Comparison -->
+                    <div>
+                        <p class="text-xs text-slate-500 mb-2 font-semibold">금리 감면 혜택 비교</p>
+                        <div class="chart-container">
+                            <canvas id="rateChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: MG더뱅킹(모바일) 연계 특화 혜택 -->
+        <section id="sec-mobile" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-blue-900 pl-4">
+                <h3 class="text-2xl font-bold text-slate-900">4. MG더뱅킹(모바일) 연계 특화 혜택</h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    바쁜 소상공인의 원스톱 대출 이용과 경영 관리를 지원하는 차별화된 모바일 전용 서비스입니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="bg-gradient-to-br from-blue-900 to-indigo-900 text-white p-6 rounded-2xl shadow-lg relative overflow-hidden">
+                    <div class="text-3xl mb-3">📄</div>
+                    <h4 class="text-lg font-bold mb-2">비대면 무서류 제출</h4>
+                    <p class="text-xs text-blue-100 leading-relaxed">
+                        홈택스·정부24 Scraping 연계를 통해 사업자등록증, 매출증빙, 과세표준증명 등 필수 서류를 영업점 방문 없이 앱에서 자동 제출합니다.
+                    </p>
+                    <span class="mt-4 inline-block text-[11px] bg-white/20 px-2.5 py-1 rounded-full font-semibold">무방문 100% 구현</span>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative">
+                    <div class="text-3xl mb-3 text-emerald-600">💸</div>
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">금융 수수료 전액 면제</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        MG더뱅킹 앱을 통해 신청 및 약정 시, 중도상환수수료 및 전산수수료, 대출통지수수료 등 각종 대출 부대 수수료가 전액 면제됩니다.
+                    </p>
+                    <span class="mt-4 inline-block text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">비용 절감 효과</span>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative">
+                    <div class="text-3xl mb-3 text-amber-600">📊</div>
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">스마트 '상생 케어 Zone'</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        MG더뱅킹 내 소상공인 전용 대시보드를 신설하여 일별/월별 카드 매출 분석, 상권 동향 정보 및 지역화폐 결제 현황을 무료로 제공합니다.
+                    </p>
+                    <span class="mt-4 inline-block text-[11px] bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-semibold">경영 지원 팝업</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: 리스크 관리 및 기대효과 -->
+        <section id="sec-risk-impact" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-blue-900 pl-4">
+                <h3 class="text-2xl font-bold text-slate-900">5. 리스크 관리 방안 & 기대 효과</h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    손실 리스크 최소화 안전장치 마련과 여·수신 기반 확대 및 ESG 상생 브랜드 가치 제고 효과를 전망합니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Left: Risk Control Framework (6 cols) -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h4 class="font-bold text-lg text-slate-900 border-b pb-3 flex items-center gap-2">
+                        <span>🛡️</span> 3단계 리스크 관리 방안
+                    </h4>
+
+                    <div class="space-y-4 text-sm">
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="font-bold text-blue-900 block text-xs mb-1">STEP 1. 신용보증재단 연계 협약</span>
+                            <p class="text-xs text-slate-600">
+                                지역신보 보증서 비율 95% 이상 확보로 대손 리스크 최소화. 보증료율 0.5% 수준으로 완화 지원.
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="font-bold text-blue-900 block text-xs mb-1">STEP 2. 핀테크 심사 및 조기경보(EWS)</span>
+                            <p class="text-xs text-slate-600">
+                                POS 및 카드 매출 실시간 모니터링을 통한 핀테크 심사. 부실 징후 감지 시 원리금 유예/재조정 상담 작동.
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="font-bold text-blue-900 block text-xs mb-1">STEP 3. 소상공인 컨설팅 센터 연계</span>
+                            <p class="text-xs text-slate-600">
+                                무료 세무·마케팅 컨설팅 제공. 폐업 시 채무조정 프로그램 및 재창업 자금 유연 연계 지원.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Expected Impact Dynamic Chart (6 cols) -->
+                <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <h4 class="font-bold text-lg text-slate-900 border-b pb-3 flex items-center justify-between">
+                        <span>📈</span> 정량적/정성적 기대효과
+                    </h4>
+
+                    <div class="py-2">
+                        <div class="chart-container">
+                            <canvas id="impactChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs border-t pt-3">
+                        <div class="p-2 bg-blue-50 rounded-lg text-blue-900">
+                            <strong class="block font-bold">재무적 효과</strong>
+                            카드대금 입금계좌 유치로 주거래 고기능성 수신 확보 및 MAU 증가
+                        </div>
+                        <div class="p-2 bg-emerald-50 rounded-lg text-emerald-900">
+                            <strong class="block font-bold">비재무적 효과</strong>
+                            ESG 지역상생 이행을 통한 서민금융 브랜드 대외 신뢰도 제고
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: 추진 일정 (Roadmap) -->
+        <section id="sec-roadmap" class="scroll-mt-20 space-y-6">
+            <div class="border-l-4 border-blue-900 pl-4">
+                <h3 class="text-2xl font-bold text-slate-900">6. 향후 추진 일정 (Roadmap)</h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    2026년 하반기 출시를 목표로 한 단계별 준비 일정입니다.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="relative border-l-2 border-blue-900 ml-4 sm:ml-8 space-y-8">
+                    <!-- Phase 1 -->
+                    <div class="relative pl-6 sm:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-blue-900 border-4 border-white shadow"></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 group-hover:bg-blue-50/50 transition">
+                            <span class="text-xs font-bold text-blue-900 bg-blue-100 px-2.5 py-0.5 rounded">2026년 3분기</span>
+                            <h4 class="font-bold text-slate-900 text-base mt-1">지자체 및 지역신용보증재단 MOU 체결</h4>
+                            <p class="text-xs text-slate-600 mt-1">
+                                지자체별 이차보전 예산 협의 및 지역신보 협약 보증 비율(95% 이상) 및 보증료율 감면 체계 확정.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Phase 2 -->
+                    <div class="relative pl-6 sm:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-indigo-600 border-4 border-white shadow"></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 group-hover:bg-indigo-50/50 transition">
+                            <span class="text-xs font-bold text-indigo-900 bg-indigo-100 px-2.5 py-0.5 rounded">2026년 9월</span>
+                            <h4 class="font-bold text-slate-900 text-base mt-1">MG더뱅킹 비대면 신청 전산 개발 & 테스트</h4>
+                            <p class="text-xs text-slate-600 mt-1">
+                                홈택스/정부24 연동 무서류 비대면 대출 심사 프로세스 구축 및 보안/심사 시스템 최종 테스트 완료.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Phase 3 -->
+                    <div class="relative pl-6 sm:pl-8 group">
+                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-emerald-600 border-4 border-white shadow"></div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 group-hover:bg-emerald-50/50 transition">
+                            <span class="text-xs font-bold text-emerald-900 bg-emerald-100 px-2.5 py-0.5 rounded">2026년 10월</span>
+                            <h4 class="font-bold text-slate-900 text-base mt-1">「MG 상생 희망드림 대출」 전국 공식 출시</h4>
+                            <p class="text-xs text-slate-600 mt-1">
+                                전국 단위 매체, 전통시장 현장 홍보 및 MG더뱅킹 앱 내 대고객 홍보 이벤트 본격 가동.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <p class="font-bold text-slate-200">새마을금고중앙회 금융상품개발팀</p>
+                <p class="mt-1">작성자: 홍성강 수석기획자 | 문서번호: 상품개발-2026-0820</p>
+            </div>
+            <p>© 2026 KFCC. All rights reserved. 본 대시보드는 상품 기획 보고용 인터랙티브 프로토타입입니다.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Smooth scrolling helper
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Qualification Checker logic
+        function checkQualification() {
+            const q1 = document.getElementById('q1').value;
+            const q2 = document.getElementById('q2').value;
+            const resDiv = document.getElementById('qualResult');
+
+            if (q1 === 'none' || q2 === 'none') {
+                resDiv.className = "p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-sm font-medium text-center";
+                resDiv.innerHTML = "위 항목을 선택하시면 대출 자격 여부 및 우대 혜택 예상 결과가 표시됩니다.";
+                return;
+            }
+
+            if (q1 === 'fail' || q2 === 'fail') {
+                resDiv.className = "p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm";
+                resDiv.innerHTML = `
+                    <div class="font-bold mb-1">⚠️ 대출 신청 제한 대상</div>
+                    <p class="text-xs text-red-700">개업 후 6개월 미만이거나, 연체/체납 상태인 경우 보증서 발급 및 본 상생 대출 이용이 제한될 수 있습니다.</p>
+                `;
+                return;
+            }
+
+            // Count preferences
+            let count = 0;
+            if (document.getElementById('pref1').checked) count++;
+            if (document.getElementById('pref2').checked) count++;
+            if (document.getElementById('pref3').checked) count++;
+            if (document.getElementById('pref4').checked) count++;
+
+            resDiv.className = "p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm space-y-1";
+            resDiv.innerHTML = `
+                <div class="font-bold flex items-center gap-1">
+                    <span>✅</span> 대출 신청 자격 충족
+                </div>
+                <p class="text-xs text-emerald-800">
+                    기본 지원 자격을 만족합니다. 선택하신 우대 대상 항목(${count}개)에 따라 금리 감면 혜택을 추가로 적용받으실 수 있습니다.
+                </p>
+            `;
+        }
+
+        // Global Chart Instances
+        let rateChartInstance = null;
+        let impactChartInstance = null;
+
+        // Calculator Logic
+        function updateCalculator() {
+            const amount = parseInt(document.getElementById('loanAmount').value);
+            document.getElementById('amountVal').innerText = amount.toLocaleString() + ' 만원';
+
+            const termYears = parseInt(document.getElementById('loanTerm').value);
+            const govSubsidy = parseFloat(document.getElementById('govSubsidy').value);
+
+            // Calculate extra discount checkboxes (capped at max 1.2%p)
+            const checkboxes = document.querySelectorAll('.discount-check');
+            let sumDiscount = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) sumDiscount += parseFloat(cb.value);
+            });
+            if (sumDiscount > 1.2) sumDiscount = 1.2;
+
+            document.getElementById('totalDiscountBadge').innerText = `우대 -${sumDiscount.toFixed(1)}%p`;
+
+            // Base standard rate (e.g., 5.8%)
+            const baseStandardRate = 5.8;
+            const finalAppliedRate = Math.max(1.5, baseStandardRate - govSubsidy - sumDiscount);
+
+            document.getElementById('finalRate').innerText = `연 ${finalAppliedRate.toFixed(2)}%`;
+
+            // Calculate Monthly Interest during deferment
+            const loanPrincipal = amount * 10000;
+            const monthlyInterestAmount = Math.round((loanPrincipal * (finalAppliedRate / 100)) / 12);
+            document.getElementById('monthlyInterest').innerText = monthlyInterestAmount.toLocaleString() + ' 원';
+
+            // Calculate Monthly Repayment during repayment period
+            // Deferment: 1 yr for 3yr term, 2 yr for 5yr term -> repayment term is 2 yrs (24 mo) or 3 yrs (36 mo)
+            const repayMonths = termYears === 3 ? 24 : 36;
+            const monthlyRate = (finalAppliedRate / 100) / 12;
+            
+            // Equal Principal & Interest Formula
+            const monthlyPaymentAmount = Math.round(
+                (loanPrincipal * monthlyRate * Math.pow(1 + monthlyRate, repayMonths)) /
+                (Math.pow(1 + monthlyRate, repayMonths) - 1)
+            );
+            document.getElementById('monthlyPayment').innerText = monthlyPaymentAmount.toLocaleString() + ' 원';
+
+            // Update Chart 1
+            renderRateChart(baseStandardRate, baseStandardRate - govSubsidy, finalAppliedRate);
+        }
+
+        // Chart 1: Rate Comparison Chart
+        function renderRateChart(base, afterGov, finalRate) {
+            const ctx = document.getElementById('rateChart').getContext('2d');
+            if (rateChartInstance) {
+                rateChartInstance.destroy();
+            }
+
+            rateChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['기본 시중금리', '지자체 보전후', '최종 우대 적용'],
+                    datasets: [{
+                        label: '적용 금리 (%)',
+                        data: [base, afterGov, finalRate],
+                        backgroundColor: [
+                            '#94a3b8',
+                            '#3b82f6',
+                            '#059669'
+                        ],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `금리: 연 ${context.parsed.y.toFixed(2)}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 7,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Chart 2: Impact Chart
+        function initImpactChart() {
+            const ctx = document.getElementById('impactChart').getContext('2d');
+            impactChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['MAU 확대', '고기능성 수신', '리스크 안전성', 'ESG 상생도', '고객 만족도'],
+                    datasets: [{
+                        label: 'MG 상생 희망드림 대출 목표 지표',
+                        data: [85, 90, 95, 92, 88],
+                        fill: true,
+                        backgroundColor: 'rgba(0, 79, 158, 0.2)',
+                        borderColor: '#004F9E',
+                        pointBackgroundColor: '#004F9E',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#004F9E'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 }
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { display: true },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // On Page Load Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCalculator();
+            initImpactChart();
+        });
+    </script>
+</body>
+</html>
