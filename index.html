@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>업무 FAQ 검색</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --text: #1f2933;
+      --muted: #667085;
+      --line: #d9dee5;
+      --primary: #274c77;
+      --primary-soft: #eaf0f6;
+      --accent: #f4c95d;
+      --shadow: 0 8px 24px rgba(31, 41, 51, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .search-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      background: #fff;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(39, 76, 119, 0.10);
+    }
+
+    .btn {
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0 16px;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #203f63;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .category-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #475467;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .category-btn.active {
+      background: var(--primary-soft);
+      border-color: #b9c9da;
+      color: var(--primary);
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 24px 0 12px;
+    }
+
+    .result-count {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .result-count span {
+      color: var(--primary);
+    }
+
+    .results {
+      display: grid;
+      gap: 12px;
+    }
+
+    .faq-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .faq-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .question {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.5;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .answer {
+      margin: 0;
+      color: #475467;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    mark {
+      background: #fff1a8;
+      color: inherit;
+      padding: 0 1px;
+      border-radius: 2px;
+    }
+
+    .empty {
+      background: var(--panel);
+      border: 1px dashed #cbd2da;
+      border-radius: var(--radius);
+      padding: 42px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 28px 16px 40px; }
+      .header h1 { font-size: 25px; }
+      .search-row { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .faq-top { flex-direction: column; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>업무 FAQ 검색</h1>
+      <p>질문이나 키워드를 입력하거나 분류를 선택해 필요한 FAQ를 찾을 수 있습니다.</p>
+    </header>
+
+    <section class="search-panel" aria-label="FAQ 검색">
+      <div class="search-row">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="질문이나 키워드를 입력하세요."
+          autocomplete="off"
+          aria-label="질문이나 키워드 검색"
+        />
+        <button id="searchButton" class="btn btn-primary" type="button">검색</button>
+        <button id="showAllButton" class="btn" type="button">전체보기</button>
+      </div>
+
+      <div class="categories" aria-label="분류 선택">
+        <button class="category-btn active" data-category="전체" type="button">전체</button>
+        <button class="category-btn" data-category="교육" type="button">교육</button>
+        <button class="category-btn" data-category="문서" type="button">문서</button>
+        <button class="category-btn" data-category="IT" type="button">IT</button>
+        <button class="category-btn" data-category="보안" type="button">보안</button>
+      </div>
+    </section>
+
+    <div class="result-header">
+      <div class="result-count">검색 결과 <span id="resultCount">0</span>건</div>
+    </div>
+
+    <section id="results" class="results" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const faqData = [{"category": "교육", "question": "교육 신청은 어디에서 하나요?", "answer_seed": "교육 포털의 과정 검색 후 신청 메뉴를 사용합니다."}, {"category": "교육", "question": "신청한 교육을 취소하려면 어떻게 하나요?", "answer_seed": "신청내역에서 취소 가능 여부를 확인합니다."}, {"category": "문서", "question": "주간 업무보고에는 무엇을 넣어야 하나요?", "answer_seed": "주요 실적, 이슈, 다음 주 계획을 중심으로 작성합니다."}, {"category": "IT", "question": "사내 시스템 접속이 되지 않습니다.", "answer_seed": "네트워크, 브라우저, 계정 상태를 순서대로 확인합니다."}, {"category": "보안", "question": "ChatGPT에 내부 업무자료를 넣어도 되나요?", "answer_seed": "교육에서는 합성자료를 사용하고, 실제 자료는 조직의 보안 및 AI 사용 기준을 먼저 확인합니다."}];
+
+    const searchInput = document.getElementById("searchInput");
+    const searchButton = document.getElementById("searchButton");
+    const showAllButton = document.getElementById("showAllButton");
+    const categoryButtons = document.querySelectorAll(".category-btn");
+    const results = document.getElementById("results");
+    const resultCount = document.getElementById("resultCount");
+
+    let selectedCategory = "전체";
+    let currentKeyword = "";
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeRegExp(text) {
+      return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlight(text, keyword) {
+      const safeText = escapeHtml(text);
+      const trimmed = keyword.trim();
+
+      if (!trimmed) return safeText;
+
+      const terms = trimmed
+        .split(/\s+/)
+        .filter(Boolean)
+        .sort((a, b) => b.length - a.length)
+        .map(escapeRegExp);
+
+      if (!terms.length) return safeText;
+
+      const regex = new RegExp(`(${terms.join("|")})`, "gi");
+      return safeText.replace(regex, "<mark>$1</mark>");
+    }
+
+    function getFilteredData() {
+      const keyword = currentKeyword.trim().toLowerCase();
+
+      return faqData.filter(item => {
+        const categoryMatch =
+          selectedCategory === "전체" || item.category === selectedCategory;
+
+        const searchableText =
+          `${item.question} ${item.answer_seed} ${item.category}`.toLowerCase();
+
+        const keywordMatch =
+          !keyword ||
+          keyword.split(/\s+/).every(term => searchableText.includes(term));
+
+        return categoryMatch && keywordMatch;
+      });
+    }
+
+    function render() {
+      const filtered = getFilteredData();
+      resultCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        results.innerHTML = `
+          <div class="empty">
+            등록된 FAQ에서 답변을 찾을 수 없습니다.<br><br>
+            관련 담당부서 또는 공식 안내자료를 확인해 주세요.
+          </div>
+        `;
+        return;
+      }
+
+      results.innerHTML = filtered.map(item => `
+        <article class="faq-card">
+          <div class="faq-top">
+            <h2 class="question">${highlight(item.question, currentKeyword)}</h2>
+            <span class="badge">${highlight(item.category, currentKeyword)}</span>
+          </div>
+          <p class="answer">${highlight(item.answer_seed, currentKeyword)}</p>
+        </article>
+      `).join("");
+    }
+
+    function runSearch() {
+      currentKeyword = searchInput.value;
+      render();
+    }
+
+    searchButton.addEventListener("click", runSearch);
+
+    searchInput.addEventListener("input", runSearch);
+
+    searchInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        runSearch();
+      }
+    });
+
+    categoryButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        selectedCategory = button.dataset.category;
+
+        categoryButtons.forEach(btn => {
+          btn.classList.toggle("active", btn === button);
+        });
+
+        render();
+      });
+    });
+
+    showAllButton.addEventListener("click", () => {
+      selectedCategory = "전체";
+      currentKeyword = "";
+      searchInput.value = "";
+
+      categoryButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.category === "전체");
+      });
+
+      render();
+      searchInput.focus();
+    });
+
+    render();
+  </script>
+</body>
+</html>
